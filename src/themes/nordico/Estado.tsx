@@ -7,7 +7,7 @@ import type { EstadoProps } from '../contract.js';
 export function Estado({ tono, titulo, detalle, accion }: EstadoProps) {
   if (tono === 'cargando') {
     return (
-      <p role="status" className="py-20 text-sm text-cocoa/45">
+      <p role="status" className="py-20 text-sm text-cocoa/60">
         {titulo}
       </p>
     );
@@ -19,7 +19,7 @@ export function Estado({ tono, titulo, detalle, accion }: EstadoProps) {
       className={`max-w-lg border-t py-10 ${tono === 'error' ? 'border-berry' : 'border-cocoa/20'}`}
     >
       <h2 className="font-display text-2xl font-semibold tracking-tight text-cocoa">{titulo}</h2>
-      {detalle ? <p className="mt-3 text-sm leading-relaxed text-cocoa/60">{detalle}</p> : null}
+      {detalle ? <p className="mt-3 text-sm leading-relaxed text-cocoa/75">{detalle}</p> : null}
       {accion ? <div className="mt-7">{accion}</div> : null}
     </div>
   );

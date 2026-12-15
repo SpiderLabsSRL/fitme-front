@@ -4,6 +4,25 @@ import type { StoreBrand } from '@/shared/api/types.js';
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 /**
+ * Qué tan claro es un color, de 0 a 1 (luminancia relativa de sRGB).
+ *
+ * Hace falta porque un tema no sabe de antemano con qué color de marca lo
+ * van a pintar: el rosa de una tienda y el verde botella de otra no se
+ * pueden tratar igual sobre un fondo oscuro.
+ */
+export function luminancia(hex: string): number {
+  if (!HEX.test(hex)) return 0;
+  const canales = [1, 3, 5]
+    .map((inicio) => Number.parseInt(hex.slice(inicio, inicio + 2), 16) / 255)
+    .map((canal) => (canal <= 0.03928 ? canal / 12.92 : ((canal + 0.055) / 1.055) ** 2.4));
+  const [r = 0, g = 0, b = 0] = canales;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Debajo de esto, un color no se lee sobre una sombra oscura. */
+const CLARO_SUFICIENTE = 0.4;
+
+/**
  * Aclara u oscurece un color.
  *
  * El tema tiene pares —rosa y rosa fuerte, cacao y cacao suave— que una
@@ -59,6 +78,14 @@ export function applyBrand(brand: StoreBrand | undefined, root = document.docume
     root.style.setProperty(entry.variable, color);
     if (entry.companion) {
       root.style.setProperty(entry.companion.variable, shade(color, entry.companion.factor));
+    }
+    if (entry.key === 'primaryColor') {
+      // Para poner la marca encima de una fotografía: si su color es oscuro
+      // se perdería contra la sombra, así que ahí manda el blanco.
+      root.style.setProperty(
+        '--color-marca-sobre-foto',
+        luminancia(color) >= CLARO_SUFICIENTE ? color : '#ffffff',
+      );
     }
   }
 }

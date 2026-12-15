@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyBrand, applyFuentes, shade } from './tokens.js';
+import { applyBrand, applyFuentes, luminancia, shade } from './tokens.js';
 import type { StoreBrand } from '@/shared/api/types.js';
 
 function aBrand(overrides: Partial<StoreBrand> = {}): StoreBrand {
@@ -29,6 +29,38 @@ describe('shade', () => {
 
   it('deja igual lo que no es un color', () => {
     expect(shade('verde', 0.5)).toBe('verde');
+  });
+});
+
+describe('luminancia', () => {
+  it('ordena los colores de oscuro a claro', () => {
+    expect(luminancia('#000000')).toBe(0);
+    expect(luminancia('#ffffff')).toBeCloseTo(1, 5);
+    expect(luminancia('#fbbcd4')).toBeGreaterThan(luminancia('#2f6f4f'));
+  });
+
+  it('no se rompe con algo que no es un color', () => {
+    expect(luminancia('rosa')).toBe(0);
+  });
+});
+
+describe('la marca sobre una fotografía', () => {
+  it('usa el color de la marca cuando es claro', () => {
+    const root = document.createElement('div');
+    applyBrand(
+      { logoUrl: '', primaryColor: '#FBBCD4', surfaceColor: '', inkColor: '', accentColor: '' },
+      root,
+    );
+    expect(root.style.getPropertyValue('--color-marca-sobre-foto')).toBe('#fbbcd4');
+  });
+
+  it('se pasa al blanco cuando la marca es oscura y se perdería en la sombra', () => {
+    const root = document.createElement('div');
+    applyBrand(
+      { logoUrl: '', primaryColor: '#2F6F4F', surfaceColor: '', inkColor: '', accentColor: '' },
+      root,
+    );
+    expect(root.style.getPropertyValue('--color-marca-sobre-foto')).toBe('#ffffff');
   });
 });
 

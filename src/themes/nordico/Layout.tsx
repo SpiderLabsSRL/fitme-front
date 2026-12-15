@@ -32,7 +32,7 @@ export function Layout({ nombre, tienda, nav, prendasEnCarrito, children }: Layo
                 className={({ isActive }) =>
                   isActive
                     ? 'border-b border-cocoa pb-0.5 text-cocoa'
-                    : 'border-b border-transparent pb-0.5 text-cocoa/50 hover:text-cocoa'
+                    : 'border-b border-transparent pb-0.5 text-cocoa/65 hover:text-cocoa'
                 }
               >
                 {item.label}
@@ -42,12 +42,15 @@ export function Layout({ nombre, tienda, nav, prendasEnCarrito, children }: Layo
 
           <Link
             to="/carrito"
-            className="text-sm text-cocoa"
+            className="flex items-center gap-2 text-sm text-cocoa"
             aria-label={
               prendasEnCarrito > 0 ? `Carrito, ${prendasEnCarrito} prendas` : 'Carrito vacío'
             }
           >
-            Carrito ({prendasEnCarrito})
+            Carrito
+            <span className="inline-flex h-5 min-w-5 items-center justify-center bg-pink px-1.5 text-xs font-semibold text-cocoa">
+              {prendasEnCarrito}
+            </span>
           </Link>
         </div>
 
@@ -57,7 +60,7 @@ export function Layout({ nombre, tienda, nav, prendasEnCarrito, children }: Layo
               key={item.to}
               to={item.to}
               end={item.end}
-              className={({ isActive }) => (isActive ? 'text-cocoa' : 'text-cocoa/50')}
+              className={({ isActive }) => (isActive ? 'text-cocoa' : 'text-cocoa/65')}
             >
               {item.label}
             </NavLink>
@@ -71,14 +74,14 @@ export function Layout({ nombre, tienda, nav, prendasEnCarrito, children }: Layo
         <div className="grid gap-10 pb-14 sm:grid-cols-3">
           <div>
             <p className="text-sm text-cocoa">Dónde estamos</p>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-cocoa/55">
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-cocoa/70">
               {tienda?.addressText || 'Cochabamba, Bolivia'}
             </p>
           </div>
 
           <div>
             <p className="text-sm text-cocoa">Cómo recibís tu pedido</p>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-cocoa/55">
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-cocoa/70">
               {tienda?.shippingNote ||
                 'Envíos a todo el país. Entregas en Cochabamba coordinadas por WhatsApp.'}
             </p>
@@ -90,7 +93,7 @@ export function Layout({ nombre, tienda, nav, prendasEnCarrito, children }: Layo
               <ul className="mt-3 space-y-2 text-sm">
                 {redes.map((red) => (
                   <li key={red.label}>
-                    <a className="text-cocoa/55 underline underline-offset-4 hover:text-cocoa" href={red.href}>
+                    <a className="text-cocoa/70 underline underline-offset-4 hover:text-cocoa" href={red.href}>
                       {red.label}
                     </a>
                   </li>
@@ -100,10 +103,14 @@ export function Layout({ nombre, tienda, nav, prendasEnCarrito, children }: Layo
           ) : null}
         </div>
 
-        {/* El logotipo cierra la página como una marca de agua en el papel. */}
+        {/*
+          El logotipo cierra la página como una marca de agua. Va en el color
+          de la marca: es decorativo, así que puede ser suave, y es lo último
+          que queda en la retina.
+        */}
         <p
           aria-hidden
-          className="font-display text-[clamp(3rem,16vw,12rem)] font-extrabold leading-[0.78] tracking-[-0.055em] text-butter-deep"
+          className="font-display text-[clamp(3rem,16vw,12rem)] font-extrabold leading-[0.78] tracking-[-0.055em] text-pink/50"
         >
           {nombre}
         </p>

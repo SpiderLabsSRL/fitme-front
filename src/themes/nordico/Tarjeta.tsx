@@ -51,11 +51,11 @@ export function Tarjeta({ prenda }: TarjetaProps) {
       <h3 className="mt-3 text-sm font-medium leading-snug text-cocoa">{prenda.name}</h3>
 
       <div className="mt-1 flex items-baseline gap-2">
-        <span className={`text-sm ${rebajada ? 'font-semibold text-berry' : 'text-cocoa/75'}`}>
+        <span className={`text-sm ${rebajada ? 'font-semibold text-berry' : 'text-cocoa/85'}`}>
           {formatBs(prenda.fromPriceCents)}
         </span>
         {rebajada ? (
-          <span className="text-xs text-cocoa/35 line-through">
+          <span className="text-xs text-cocoa/50 line-through">
             {formatBs(prenda.fromBasePriceCents)}
           </span>
         ) : null}
@@ -70,7 +70,7 @@ export function Tarjeta({ prenda }: TarjetaProps) {
             style={{ backgroundColor: color.hex }}
           />
         ))}
-        {restantes > 0 ? <span className="text-[0.65rem] text-cocoa/45">+{restantes}</span> : null}
+        {restantes > 0 ? <span className="text-[0.65rem] text-cocoa/60">+{restantes}</span> : null}
       </div>
     </Link>
   );

@@ -16,7 +16,7 @@ export function Filtros({
 }: FiltrosProps) {
   const filo = (activa: boolean) =>
     `border-b pb-1 text-sm transition-colors ${
-      activa ? 'border-cocoa text-cocoa' : 'border-transparent text-cocoa/50 hover:text-cocoa'
+      activa ? 'border-cocoa text-cocoa' : 'border-transparent text-cocoa/65 hover:text-cocoa'
     }`;
 
   return (
@@ -39,7 +39,7 @@ export function Filtros({
         </nav>
 
         <div className="flex flex-wrap items-end gap-x-7 gap-y-3">
-          <label className="flex items-center gap-2 pb-1 text-sm text-cocoa/50">
+          <label className="flex items-center gap-2 pb-1 text-sm text-cocoa/70">
             <input
               type="checkbox"
               checked={soloDescuento}
@@ -55,7 +55,7 @@ export function Filtros({
             onChange={(event) => onBusqueda(event.target.value || null)}
             placeholder="Buscar"
             aria-label="Buscar una prenda"
-            className="w-40 border-0 border-b border-cocoa/25 bg-transparent pb-1 text-sm text-cocoa placeholder:text-cocoa/35 focus:border-cocoa focus:outline-none"
+            className="w-40 border-0 border-b border-cocoa/25 bg-transparent pb-1 text-sm text-cocoa placeholder:text-cocoa/50 focus:border-cocoa focus:outline-none"
           />
         </div>
       </div>

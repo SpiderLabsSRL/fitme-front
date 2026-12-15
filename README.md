@@ -81,6 +81,11 @@ cuatro colores alcanza, porque los tonos de apoyo se derivan
 (`src/themes/tokens.ts`). Un color vacío quiere decir "el que traiga el
 tema".
 
+De ahí sale también `--color-marca-sobre-foto`, que es el color de marca
+cuando es claro y blanco cuando es oscuro: un tema no sabe con qué lo van a
+pintar, y el logotipo encima de una fotografía tiene que leerse igual con el
+rosa de una tienda que con el verde botella de otra.
+
 | Token | Hex | Para qué |
 |---|---|---|
 | `butter` | `#FFF9C7` | el papel de la tienda |

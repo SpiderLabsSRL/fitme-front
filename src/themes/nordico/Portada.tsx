@@ -3,10 +3,11 @@ import type { PortadaProps } from '../contract.js';
 /**
  * Una sola fotografía a sangre y el logotipo apoyado sobre ella, abajo a la
  * izquierda. Es el único momento fuerte de la página: todo lo que sigue es
- * papel y aire.
+ * papel y aire, así que es acá donde va el color de la marca.
  *
- * Sin foto todavía, el logotipo se queda solo con mucho aire alrededor. Una
- * tienda recién abierta no tiene por qué verse rota.
+ * Sobre la foto el logotipo se pinta con ese color, que siempre cae sobre la
+ * sombra y por lo tanto siempre se lee. Sin foto cae sobre papel, donde un
+ * color claro de marca no tendría contraste, así que ahí va en tinta.
  */
 export function Portada({ nombre, destacada }: PortadaProps) {
   const foto = destacada?.images[0];
@@ -43,7 +44,7 @@ export function Portada({ nombre, destacada }: PortadaProps) {
         className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/50 to-transparent"
       />
 
-      <h1 className="pointer-events-none absolute bottom-0 left-0 px-5 pb-4 font-display text-[clamp(2.75rem,13vw,9rem)] font-extrabold leading-[0.78] tracking-[-0.055em] text-butter sm:px-10 sm:pb-8">
+      <h1 className="pointer-events-none absolute bottom-0 left-0 px-5 pb-4 font-display text-[clamp(2.75rem,13vw,9rem)] font-extrabold leading-[0.78] tracking-[-0.055em] text-[color:var(--color-marca-sobre-foto,var(--color-butter))] sm:px-10 sm:pb-8">
         {nombre}
       </h1>
     </section>

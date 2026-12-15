@@ -335,6 +335,17 @@ Son dos niveles distintos y conviene no confundirlos:
   derivan. Un color vacío quiere decir "el que traiga el tema", así que una
   tienda que no eligió nada se ve como su tema la pensó.
 
+De los cuatro sale algo más que tonos de apoyo. Un tema no sabe de antemano
+con qué marca lo van a pintar, y el rosa de una tienda y el verde botella de
+otra no se pueden tratar igual: `--color-marca-sobre-foto` es el color de
+marca cuando es claro y blanco cuando es oscuro, para que el logotipo encima
+de una fotografía se lea con cualquiera de los dos.
+
+Una tienda puede nacer con su marca puesta: `provisionTenant` acepta un
+`brand` y lo escribe sin pisar nada, así que volver a correr `tenant:create`
+no le borra al cliente lo que ya cambió desde el panel. El seed se lo pasa a
+FITMÉ; un cliente nuevo arranca con los colores de su tema.
+
 #### El contrato de temas
 
 Un tema cambia cómo se ve la tienda, nunca qué hace. Las pantallas traen los

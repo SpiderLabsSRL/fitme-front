@@ -34,7 +34,7 @@ export function Ficha({
 
   return (
     <article className="px-5 pb-24 pt-6 sm:px-10">
-      <Link to="/" className="text-sm text-cocoa/50 hover:text-cocoa">
+      <Link to="/" className="text-sm text-cocoa/65 hover:text-cocoa">
         Volver al catálogo
       </Link>
 
@@ -92,7 +92,7 @@ export function Ficha({
             {prenda.name}
           </h1>
           {prenda.category ? (
-            <p className="mt-1.5 text-sm text-cocoa/45">{prenda.category.name}</p>
+            <p className="mt-1.5 text-sm text-cocoa/60">{prenda.category.name}</p>
           ) : null}
 
           <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -101,7 +101,7 @@ export function Ficha({
             </span>
             {rebajada ? (
               <>
-                <span className="text-sm text-cocoa/35 line-through">{formatBs(base)}</span>
+                <span className="text-sm text-cocoa/50 line-through">{formatBs(base)}</span>
                 <span className="text-sm text-berry">Ahorrás {formatBs(base - final)}</span>
               </>
             ) : null}
@@ -111,13 +111,13 @@ export function Ficha({
           ) : null}
 
           {prenda.description ? (
-            <p className="prose-fitme mt-7 text-sm leading-relaxed text-cocoa/65">
+            <p className="prose-fitme mt-7 text-sm leading-relaxed text-cocoa/80">
               {prenda.description}
             </p>
           ) : null}
 
           <fieldset className="mt-10">
-            <legend className="text-sm text-cocoa/45">Color</legend>
+            <legend className="text-sm text-cocoa/60">Color</legend>
             <div className="mt-3 flex flex-wrap gap-2">
               {prenda.colors.map((color) => (
                 <button
@@ -128,7 +128,7 @@ export function Ficha({
                   className={`flex items-center gap-2 border px-3 py-2 text-sm ${
                     colorId === color.id
                       ? 'border-cocoa text-cocoa'
-                      : 'border-cocoa/15 text-cocoa/65 hover:border-cocoa/45'
+                      : 'border-cocoa/25 text-cocoa/80 hover:border-cocoa/55'
                   } ${color.available === 0 ? 'opacity-40' : ''}`}
                 >
                   <span
@@ -143,7 +143,7 @@ export function Ficha({
           </fieldset>
 
           <fieldset className="mt-7">
-            <legend className="text-sm text-cocoa/45">Talla</legend>
+            <legend className="text-sm text-cocoa/60">Talla</legend>
             <div className="mt-3 flex flex-wrap gap-2">
               {tallas.map((candidata) => {
                 const agotada = candidata.available <= 0;
@@ -157,8 +157,8 @@ export function Ficha({
                     className={`min-w-12 border px-3 py-2 text-sm ${
                       tallaId === candidata.sizeId
                         ? 'border-cocoa text-cocoa'
-                        : 'border-cocoa/15 text-cocoa/65 hover:border-cocoa/45'
-                    } ${agotada ? 'cursor-not-allowed border-cocoa/10 text-cocoa/25 line-through' : ''}`}
+                        : 'border-cocoa/25 text-cocoa/80 hover:border-cocoa/55'
+                    } ${agotada ? 'cursor-not-allowed border-cocoa/15 text-cocoa/40 line-through' : ''}`}
                   >
                     {candidata.sizeName}
                   </button>
