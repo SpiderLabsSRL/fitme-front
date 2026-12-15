@@ -91,10 +91,17 @@ export function HomePage() {
             </p>
           ) : products.data.items.length === 0 ? (
             <div className="text-milk">
-              <EmptyState
-                title="No hay prendas con ese filtro"
-                description="Probá con otra categoría o buscá por otro nombre."
-              />
+              {category || search || onlyDiscounted ? (
+                <EmptyState
+                  title="No hay prendas con ese filtro"
+                  description="Probá con otra categoría o buscá por otro nombre."
+                />
+              ) : (
+                <EmptyState
+                  title="Todavía no hay prendas en la tienda"
+                  description="Estamos cargando la nueva temporada. Volvé en un rato."
+                />
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-x-6 gap-y-14 sm:grid-cols-3 lg:grid-cols-4">
