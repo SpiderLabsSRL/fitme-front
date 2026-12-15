@@ -1,10 +1,11 @@
 import { useSearchParams } from 'react-router-dom';
-import { useCategories, useProducts } from '@/features/catalog/catalog.api.js';
+import { useCategories, useProducts, useStoreInfo } from '@/features/catalog/catalog.api.js';
 import { ProductCard } from '@/features/catalog/ProductCard.js';
 import { EmptyState } from '@/shared/ui/Feedback.js';
 
 export function HomePage() {
   const [params, setParams] = useSearchParams();
+  const { data: store } = useStoreInfo();
   const category = params.get('categoria') ?? undefined;
   const search = params.get('q') ?? undefined;
   const onlyDiscounted = params.get('promo') === '1';
@@ -26,7 +27,7 @@ export function HomePage() {
         buscando. Eso es exactamente lo que necesita alguien que entra.
       */}
       <section className="mx-auto max-w-6xl px-5 pb-10 pt-10 sm:px-12 sm:pb-16 sm:pt-20">
-        <h1 className="type-display text-pink-deep">FITMÉ</h1>
+        <h1 className="type-display text-pink-deep">{store?.name ?? 'FITMÉ'}</h1>
 
         <p className="mt-8 text-2xl font-light text-cocoa sm:text-3xl">¿Qué estás buscando?</p>
 

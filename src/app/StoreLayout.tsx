@@ -1,6 +1,8 @@
+import { useEffect } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { countItems, useCart } from '@/features/cart/cart.store.js';
 import { useStoreInfo } from '@/features/catalog/catalog.api.js';
+import { applyBrand } from '@/features/catalog/brand.js';
 
 const NAV = [
   { to: '/', label: 'Catálogo', end: true },
@@ -12,6 +14,13 @@ export function StoreLayout() {
   const lines = useCart((state) => state.lines);
   const count = countItems(lines);
   const { data: store } = useStoreInfo();
+  const name = store?.name ?? 'FITMÉ';
+
+  // La tienda se pinta con sus propios colores; el mismo front sirve a todas.
+  useEffect(() => {
+    applyBrand(store?.brand);
+    if (store?.name) document.title = `${store.name} — Ropa deportiva`;
+  }, [store?.brand, store?.name]);
 
   return (
     <div className="min-h-dvh bg-butter">
@@ -21,7 +30,7 @@ export function StoreLayout() {
       <header className="sticky top-0 z-30 bg-butter/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 py-5 pl-8 pr-5 sm:pl-12">
           <Link to="/" className="text-2xl font-extrabold tracking-tighter text-pink-deep">
-            FITMÉ
+            {name}
           </Link>
 
           <nav className="hidden items-center gap-7 text-sm font-medium sm:flex">
@@ -72,7 +81,7 @@ export function StoreLayout() {
       <footer className="mt-20 bg-cocoa pb-14 pl-8 pr-5 pt-14 text-milk sm:pl-12">
         <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-3">
           <div>
-            <p className="text-3xl font-extrabold tracking-tighter text-pink">FITMÉ</p>
+            <p className="text-3xl font-extrabold tracking-tighter text-pink">{name}</p>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-milk/70">
               {store?.addressText || 'Cochabamba, Bolivia'}
             </p>
@@ -125,7 +134,7 @@ export function StoreLayout() {
         </div>
 
         <p className="mx-auto mt-12 max-w-6xl text-xs text-milk/40">
-          FITMÉ · Cochabamba · Bolivia
+          {[name, store?.addressText].filter(Boolean).join(' · ')}
         </p>
       </footer>
     </div>

@@ -8,7 +8,14 @@ export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: {
     port: 5173,
-    proxy: { '/api': { target: 'http://localhost:4000', changeOrigin: true } },
+    // changeOrigin cambia el Host pero deja el Origin del navegador, que es
+    // por donde la API reconoce la tienda.
+    proxy: {
+      '/api': {
+        target: process.env.VITE_API_PROXY ?? 'http://localhost:5000',
+        changeOrigin: true,
+      },
+    },
   },
   test: {
     globals: true,

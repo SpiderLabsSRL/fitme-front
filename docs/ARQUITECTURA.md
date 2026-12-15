@@ -260,3 +260,93 @@ placeholder borroso en base64 para que la grilla no salte mientras carga. Sólo
 esos derivados se guardan en R2; el original no se conserva. Una imagen puede
 asociarse opcionalmente a un color: si ese color tiene fotos propias, mandan al
 seleccionarlo; si no, se muestra la galería de la prenda.
+
+## 7. Multi-tienda (SaaS)
+
+La plataforma atiende a varias tiendas sobre una sola base y un solo
+despliegue. Una tienda es el cliente: puede ser un local o una cadena, con un
+catálogo, un stock, un WhatsApp y un panel.
+
+### 7.1 Aislamiento
+
+Todas las tiendas comparten las tablas, y cada fila que pertenece a una lleva
+`tenant_id`. Es el modelo más barato de operar y el que menos ceremonia pide
+para agregar un cliente: no hay esquemas ni bases que crear.
+
+El riesgo de este modelo es olvidarse un filtro. Tres cosas lo contienen:
+
+1. **Nadie recibe un `prisma` suelto.** La raíz de composición arma los
+   servicios ya atados a una tienda (`container.forTenant(tenant)`), y un
+   handler sólo puede pedir los de la visita que está atendiendo. No hay
+   forma de nombrar otra tienda desde dentro de un servicio.
+2. **Las claves únicas son por tienda.** `@@unique([tenantId, slug])`,
+   `[tenantId, code]`, `[tenantId, phone]`. Dos tiendas pueden tener la misma
+   categoría "Enterizos" y el mismo cupón "VERANO" sin pisarse, y el
+   compilador obliga a nombrar la tienda en cada búsqueda por clave.
+3. **Cambiar por id comprueba la tienda primero.** Un `update` por id a secas
+   dejaría que un id ajeno modifique datos de otro cliente, así que cada
+   cambio pasa por `findFirst({ id, tenantId })` o por `updateMany` con la
+   tienda adentro. Un id de otra tienda responde "no existe".
+
+Las pruebas de integración levantan dos tiendas en la misma base y comprueban
+que una no alcanza a la otra: catálogo, stock, pedidos, clientes, cupones,
+descuentos y configuración.
+
+Lo que **no** lleva `tenant_id`: permisos y roles, que son el vocabulario de
+la plataforma y es el mismo en todas; y las tablas hijas que sólo se llegan
+por su padre (`order_items`, `bundle_items`, `discount_targets`), que quedan
+cubiertas por él.
+
+### 7.2 Cómo se sabe de qué tienda es una visita
+
+Cada tienda tiene uno o más dominios en `tenant_domains`. De ahí sale tanto
+la tienda de la visita como la lista de orígenes que acepta CORS.
+
+| Entra | Decide |
+|---|---|
+| `Origin` | manda, y si no es de nadie, 404 |
+| sin `Origin` | el `Host` por el que entró el pedido |
+| `X-Tenant: slug` | sólo fuera de producción, para desarrollar en localhost |
+
+Si vino `Origin`, no se mira el `Host`: el navegador está diciendo en qué
+tienda está parado el cliente, y caer en el `Host` cuando ese dominio no es
+de nadie serviría la tienda equivocada.
+
+La búsqueda se guarda en memoria un minuto, también cuando el dominio no
+existe: si no, golpear dominios al azar sería una consulta por intento.
+
+### 7.3 Sesiones
+
+El token lleva la tienda (`tid`). Una sesión abierta en una tienda no vale en
+otra aunque la firma sea nuestra, y el repositorio de usuarios ya está atado
+a la tienda, así que hacen falta las dos cosas para entrar.
+
+### 7.4 Marca
+
+Los colores, el logo, las redes y los textos viven en `app_settings` de cada
+tienda, y `/api/shop/store` los sirve junto con su nombre. La página los
+aplica sobre las variables CSS del tema, así que un solo despliegue del front
+sirve a todas. Con cuatro colores alcanza: los tonos de apoyo se derivan.
+
+### 7.5 Alta de una tienda
+
+Por consola, sin interfaz nueva:
+
+```
+TENANT_ADMIN_PASSWORD='…' npm run tenant:create -- \
+  --slug lumen --name "Lumen Sport" --whatsapp 59171234567 \
+  --domain lumen.tuapp.com --domain tienda.lumen.bo \
+  --admin ana@lumen.bo
+```
+
+Crea la tienda, sus dominios, su vocabulario de catálogo de arranque y su
+primer administrador. Es idempotente: volver a correrlo agrega lo que falte.
+
+### 7.6 Lo que queda pendiente
+
+- El filo de animal print es de FITMÉ: está escrito en el CSS, no sale de la
+  configuración. Una tienda que no lo quiera necesita poder apagarlo.
+- No hay panel de plataforma: suspender una tienda o cambiarle el plan es
+  SQL o un comando. Fue una decisión, no un olvido.
+- El job de reservas vencidas recorre tienda por tienda. Con muchas tiendas
+  conviene pasarlo a una cola.

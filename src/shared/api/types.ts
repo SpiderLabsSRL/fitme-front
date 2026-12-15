@@ -127,7 +127,21 @@ export interface TrackedOrder {
   }[];
 }
 
+export interface StoreBrand {
+  logoUrl: string;
+  /** La voz de la marca: el acento fuerte. */
+  primaryColor: string;
+  /** El papel sobre el que se apoya todo. */
+  surfaceColor: string;
+  /** La tinta, y el lienzo de la grilla de prendas. */
+  inkColor: string;
+  /** Texto chico de énfasis: ahorros, avisos. */
+  accentColor: string;
+}
+
 export interface StoreInfo {
+  name: string;
+  slug: string;
   whatsapp: string;
   aboutText: string;
   instagram: string;
@@ -135,6 +149,7 @@ export interface StoreInfo {
   tiktok: string;
   addressText: string;
   shippingNote: string;
+  brand: StoreBrand;
 }
 
 export interface Principal {
