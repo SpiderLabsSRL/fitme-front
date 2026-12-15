@@ -12,6 +12,7 @@ import {
 import { ApiError } from '@/shared/api/client.js';
 import { Button } from '@/shared/ui/Button.js';
 import { ErrorNote, Spinner } from '@/shared/ui/Feedback.js';
+import { CATALOGO_DE_TEMAS } from '@/themes/registry.js';
 import { Card, inputClass, Labeled, PageHeader } from './ui.js';
 
 const TEXT_FIELDS: { key: string; label: string; hint?: string; long?: boolean }[] = [
@@ -22,6 +23,14 @@ const TEXT_FIELDS: { key: string; label: string; hint?: string; long?: boolean }
   { key: 'store.instagram', label: 'Instagram' },
   { key: 'store.tiktok', label: 'TikTok' },
   { key: 'store.facebook', label: 'Facebook' },
+];
+
+/** Los cuatro colores con los que una tienda puede pisar la paleta del tema. */
+const BRAND_COLORS: { key: string; label: string; hint: string }[] = [
+  { key: 'brand.primaryColor', label: 'Color de marca', hint: 'El acento fuerte: el logo, el carrito.' },
+  { key: 'brand.surfaceColor', label: 'Color de papel', hint: 'El fondo sobre el que se apoya todo.' },
+  { key: 'brand.inkColor', label: 'Color de tinta', hint: 'Los textos y los botones llenos.' },
+  { key: 'brand.accentColor', label: 'Color de ahorro', hint: 'Lo que marca descuentos y rebajas.' },
 ];
 
 export function SettingsPage() {
@@ -35,6 +44,8 @@ export function SettingsPage() {
     if (!settings.data) return;
     const next: Record<string, string> = {};
     for (const field of TEXT_FIELDS) next[field.key] = String(settings.data[field.key] ?? '');
+    for (const color of BRAND_COLORS) next[color.key] = String(settings.data[color.key] ?? '');
+    next['brand.theme'] = String(settings.data['brand.theme'] ?? 'nordico');
     setDraft(next);
     setAgingDays(String(settings.data['inventory.agingThresholdDays'] ?? 90));
   }, [settings.data]);
@@ -45,6 +56,10 @@ export function SettingsPage() {
     for (const field of TEXT_FIELDS) {
       await save.mutateAsync({ key: field.key, value: draft[field.key] ?? '' });
     }
+    for (const color of BRAND_COLORS) {
+      await save.mutateAsync({ key: color.key, value: draft[color.key] ?? '' });
+    }
+    await save.mutateAsync({ key: 'brand.theme', value: draft['brand.theme'] ?? 'nordico' });
     await save.mutateAsync({
       key: 'inventory.agingThresholdDays',
       value: Number(agingDays) || 90,
@@ -119,9 +134,90 @@ export function SettingsPage() {
           </Button>
         </Card>
 
-        <TaxonomyCard />
+        <div className="space-y-5">
+          <AppearanceCard draft={draft} setDraft={setDraft} />
+          <TaxonomyCard />
+        </div>
       </div>
     </>
+  );
+}
+
+/**
+ * El tema cambia la estructura de la tienda; los colores sólo la pintan. Por
+ * eso van juntos: quien elige uno suele querer mirar el otro.
+ */
+function AppearanceCard({
+  draft,
+  setDraft,
+}: {
+  draft: Record<string, string>;
+  setDraft: (actualizar: (actual: Record<string, string>) => Record<string, string>) => void;
+}) {
+  const set = (key: string, value: string) =>
+    setDraft((actual) => ({ ...actual, [key]: value }));
+  const tema = draft['brand.theme'] ?? 'nordico';
+
+  return (
+    <Card className="space-y-6">
+      <div>
+        <h2 className="mb-1 text-sm font-semibold">Diseño de la tienda</h2>
+        <p className="mb-3 text-xs text-panel-muted">
+          Se aplica al guardar. Los cambios se ven al recargar la tienda.
+        </p>
+        <div className="space-y-2">
+          {CATALOGO_DE_TEMAS.map((opcion) => (
+            <label
+              key={opcion.slug}
+              className={`flex cursor-pointer gap-3 border p-3 ${
+                tema === opcion.slug ? 'border-panel-ink' : 'border-panel-line'
+              }`}
+            >
+              <input
+                type="radio"
+                name="tema"
+                className="mt-1"
+                checked={tema === opcion.slug}
+                onChange={() => set('brand.theme', opcion.slug)}
+              />
+              <span>
+                <span className="block text-sm font-semibold">{opcion.nombre}</span>
+                <span className="block text-xs text-panel-muted">{opcion.descripcion}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <h2 className="text-sm font-semibold">Colores</h2>
+        <p className="-mt-2 text-xs text-panel-muted">
+          Vacío quiere decir que manda el color del tema.
+        </p>
+        {BRAND_COLORS.map((color) => (
+          <Labeled key={color.key} label={color.label} hint={color.hint}>
+            <div className="flex gap-2">
+              <input
+                className={inputClass}
+                value={draft[color.key] ?? ''}
+                placeholder="Del tema"
+                onChange={(event) => set(color.key, event.target.value.trim())}
+              />
+              <input
+                type="color"
+                className="h-9 w-12 shrink-0 border border-panel-line"
+                value={draft[color.key] || '#000000'}
+                onChange={(event) => set(color.key, event.target.value.toUpperCase())}
+                aria-label={`Elegir ${color.label.toLowerCase()}`}
+              />
+              <Button size="sm" tone="ghost" onClick={() => set(color.key, '')}>
+                Del tema
+              </Button>
+            </div>
+          </Labeled>
+        ))}
+      </div>
+    </Card>
   );
 }
 

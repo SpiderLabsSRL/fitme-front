@@ -1,8 +1,13 @@
 @import 'tailwindcss';
 
 /*
-  FITMÉ — tokens tomados del catálogo 2026.
-  Mantequilla es el papel, cacao es la tinta, el rosa es la voz de la marca.
+  Los valores de fábrica: el catálogo FITMÉ 2026. Mantequilla es el papel,
+  cacao es la tinta, el rosa es la voz de la marca.
+
+  Cada tema pisa estos tokens en `:root` cuando se carga, y encima la tienda
+  pisa los suyos desde el panel. Por eso las utilidades se escriben siempre
+  con el nombre del token (bg-butter, text-cocoa) y nunca con un color
+  literal: así la misma clase se repinta sola en cada tienda.
 */
 @theme {
   --color-butter: #fff9c7;
@@ -22,6 +27,7 @@
   --color-panel-muted: #7c7067;
 
   --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Poppins', ui-sans-serif, system-ui, sans-serif;
 
   --text-display: 4.5rem;
   --text-display--line-height: 0.88;
@@ -85,6 +91,7 @@
 
   /* Tipografía de titular: el peso es el gesto, no el color. */
   .type-display {
+    font-family: var(--font-display);
     font-weight: 800;
     font-size: clamp(2.75rem, 11vw, 7rem);
     line-height: 0.86;
@@ -92,6 +99,7 @@
   }
 
   .type-title {
+    font-family: var(--font-display);
     font-weight: 700;
     font-size: clamp(1.75rem, 4vw, 2.5rem);
     line-height: 1.05;

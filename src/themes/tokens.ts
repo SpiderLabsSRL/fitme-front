@@ -1,3 +1,4 @@
+import type { FuentesTema } from './contract.js';
 import type { StoreBrand } from '@/shared/api/types.js';
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -60,4 +61,23 @@ export function applyBrand(brand: StoreBrand | undefined, root = document.docume
       root.style.setProperty(entry.companion.variable, shade(color, entry.companion.factor));
     }
   }
+}
+
+/**
+ * Carga la tipografía del tema y la deja en las variables del tema.
+ *
+ * El `<link>` se agrega una sola vez por hoja: cambiar de tema en la misma
+ * pestaña no debería ir apilando hojas de Google Fonts.
+ */
+export function applyFuentes(fuentes: FuentesTema, documento = document): void {
+  if (fuentes.href && !documento.querySelector(`link[data-tema-fuente="${fuentes.href}"]`)) {
+    const link = documento.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = fuentes.href;
+    link.setAttribute('data-tema-fuente', fuentes.href);
+    documento.head.append(link);
+  }
+  const root = documento.documentElement;
+  root.style.setProperty('--font-sans', fuentes.cuerpo);
+  root.style.setProperty('--font-display', fuentes.titulo);
 }

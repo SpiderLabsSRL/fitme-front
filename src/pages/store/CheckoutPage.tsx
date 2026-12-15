@@ -5,7 +5,7 @@ import { usePlaceOrder, useQuote, type CheckoutContact } from '@/features/checko
 import { DEPARTMENTS, FULFILLMENT_OPTIONS, optionFor } from '@/features/checkout/fulfillment.js';
 import { Button, ButtonLink } from '@/shared/ui/Button.js';
 import { SelectField, TextAreaField, TextField } from '@/shared/ui/Field.js';
-import { EmptyState, ErrorNote } from '@/shared/ui/Feedback.js';
+import { useTema } from '@/themes/context.js';
 import { formatBs } from '@/shared/ui/money.js';
 import { ApiError } from '@/shared/api/client.js';
 
@@ -26,14 +26,16 @@ export function CheckoutPage() {
   const placeOrder = usePlaceOrder();
 
   const option = optionFor(contact.fulfillment);
+  const { Estado } = useTema();
 
   if (lines.length === 0 && !placeOrder.isSuccess) {
     return (
       <div className="mx-auto max-w-6xl px-5 py-16 sm:px-12">
-        <EmptyState
-          title="Tu carrito está vacío"
-          description="Agregá prendas antes de hacer el pedido."
-          action={<ButtonLink to="/">Ver el catálogo</ButtonLink>}
+        <Estado
+          tono="vacio"
+          titulo="Tu carrito está vacío"
+          detalle="Agregá prendas antes de hacer el pedido."
+          accion={<ButtonLink to="/">Ver el catálogo</ButtonLink>}
         />
       </div>
     );
@@ -182,8 +184,9 @@ export function CheckoutPage() {
 
           {placeOrder.isError ? (
             <div className="mt-4">
-              <ErrorNote
-                message={
+              <Estado
+                tono="error"
+                titulo={
                   placeOrder.error instanceof ApiError
                     ? placeOrder.error.message
                     : 'No pudimos registrar tu pedido. Probá de nuevo.'

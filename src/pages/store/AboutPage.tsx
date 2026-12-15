@@ -47,9 +47,7 @@ export function AboutPage() {
         ))}
       </ol>
 
-      <div aria-hidden className="leopard-rule my-14 h-10 w-full" />
-
-      <section className="grid gap-8 sm:grid-cols-2">
+      <section className="mt-14 grid gap-8 border-t border-cocoa/15 pt-14 sm:grid-cols-2">
         <div>
           <h2 className="font-semibold text-cocoa">Dónde estamos</h2>
           <p className="mt-2 text-sm leading-relaxed text-cocoa/70">

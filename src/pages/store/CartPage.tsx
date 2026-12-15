@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { countItems, lineKey, useCart } from '@/features/cart/cart.store.js';
 import { useQuote } from '@/features/checkout/checkout.api.js';
 import { Button, ButtonLink } from '@/shared/ui/Button.js';
-import { EmptyState } from '@/shared/ui/Feedback.js';
+import { useTema } from '@/themes/context.js';
 import { formatBs } from '@/shared/ui/money.js';
 
 export function CartPage() {
@@ -11,14 +11,16 @@ export function CartPage() {
   const { lines, couponCode, setQuantity, remove, setCoupon } = useCart();
   const [couponDraft, setCouponDraft] = useState(couponCode);
   const quote = useQuote(lines, couponCode, '');
+  const { Estado } = useTema();
 
   if (lines.length === 0) {
     return (
       <div className="mx-auto max-w-6xl px-5 py-16 sm:px-12">
-        <EmptyState
-          title="Tu carrito está vacío"
-          description="Elegí tus prendas del catálogo y volvé acá para hacer el pedido."
-          action={<ButtonLink to="/">Ver el catálogo</ButtonLink>}
+        <Estado
+          tono="vacio"
+          titulo="Tu carrito está vacío"
+          detalle="Elegí tus prendas del catálogo y volvé acá para hacer el pedido."
+          accion={<ButtonLink to="/">Ver el catálogo</ButtonLink>}
         />
       </div>
     );
@@ -39,7 +41,7 @@ export function CartPage() {
 
           return (
             <li key={key} className="flex gap-5 py-6">
-              <div className="h-24 w-20 shrink-0 bg-cocoa">
+              <div className="h-24 w-20 shrink-0 bg-butter-deep">
                 {line.imageUrl ? (
                   <img src={line.imageUrl} alt="" className="h-full w-full object-contain" />
                 ) : null}

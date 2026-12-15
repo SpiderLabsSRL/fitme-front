@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTrackedOrder } from '@/features/catalog/catalog.api.js';
 import { Button, ButtonLink } from '@/shared/ui/Button.js';
-import { EmptyState, Spinner } from '@/shared/ui/Feedback.js';
+import { useTema } from '@/themes/context.js';
 import { formatBs, formatDateTime } from '@/shared/ui/money.js';
 import type { OrderStatus } from '@/shared/api/types.js';
 
@@ -26,6 +26,7 @@ export function OrderPage() {
   const navigate = useNavigate();
   const [draft, setDraft] = useState('');
   const { data: order, isPending, isError } = useTrackedOrder(code ?? '');
+  const { Estado } = useTema();
 
   if (!code) {
     return (
@@ -57,7 +58,7 @@ export function OrderPage() {
   if (isPending) {
     return (
       <div className="mx-auto max-w-2xl px-5 py-20 sm:px-12">
-        <Spinner label="Buscando tu pedido" />
+        <Estado tono="cargando" titulo="Buscando tu pedido" />
       </div>
     );
   }
@@ -65,10 +66,11 @@ export function OrderPage() {
   if (isError || !order) {
     return (
       <div className="mx-auto max-w-2xl px-5 py-16 sm:px-12">
-        <EmptyState
-          title="No encontramos ese pedido"
-          description="Revisá el código; son cinco caracteres después de FIT-."
-          action={<ButtonLink to="/pedido">Probar otro código</ButtonLink>}
+        <Estado
+          tono="vacio"
+          titulo="No encontramos ese pedido"
+          detalle="Revisá el código; son cinco caracteres después de FIT-."
+          accion={<ButtonLink to="/pedido">Probar otro código</ButtonLink>}
         />
       </div>
     );

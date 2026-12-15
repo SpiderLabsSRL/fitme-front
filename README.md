@@ -44,12 +44,42 @@ Los componentes no llaman `fetch`: usan los hooks de `features/*/api`, y esos
 hooks hablan con `shared/api/client`. Así se puede cambiar el diseño sin tocar
 la lógica.
 
+## Temas
+
+Una tienda no se distingue de otra sólo por el color: se distingue por cómo
+está armada. Por eso hay temas, en `src/themes/`.
+
+Un tema cambia cómo se ve la tienda, **nunca qué hace**. Las pantallas traen
+los datos, guardan el estado y exponen las acciones; el tema recibe todo eso
+y decide el maquetado. Son siete piezas —`Layout`, `Portada`, `Filtros`,
+`Grilla`, `Tarjeta`, `Ficha`, `Estado`— y están descritas en
+`src/themes/contract.ts`. El carrito, el checkout, el seguimiento y Nosotros
+son comunes a todos: son pantallas de trámite.
+
+| Tema | Qué es |
+|---|---|
+| `nordico` | Papel claro, foto grande de portada, grilla pareja. El de fábrica. |
+| `catalogo` | Papel mantequilla, animal print y prendas sobre fondo oscuro. El original de FITMÉ. |
+
+Se cargan a pedido, así que una tienda baja el suyo y nada más.
+
+Para agregar uno: una carpeta que cumpla el contrato, una línea en
+`src/themes/registry.ts`, su entrada en `CATALOGO_DE_TEMAS` para que aparezca
+en el panel, y su slug en `TEMAS_DISPONIBLES` del backend.
+
+`src/themes/conformidad.test.tsx` corre la misma prueba contra todos los
+temas: precio visible, AGOTADO visible, no se agrega sin elegir variante,
+talla agotada deshabilitada, errores anunciados. **El tema que no la pasa, no
+se publica.**
+
 ## La marca
 
 Los valores por defecto salen del catálogo FITMÉ 2026, medidos página por
 página. Están en `src/styles/theme.css` y documentados en `docs/DISENO.md`.
-Cada tienda puede pisarlos desde su panel: con cuatro colores alcanza, porque
-los tonos de apoyo se derivan (`src/features/catalog/brand.ts`).
+Cada tema trae su paleta y cada tienda puede pisarla desde su panel: con
+cuatro colores alcanza, porque los tonos de apoyo se derivan
+(`src/themes/tokens.ts`). Un color vacío quiere decir "el que traiga el
+tema".
 
 | Token | Hex | Para qué |
 |---|---|---|
@@ -62,5 +92,5 @@ los tonos de apoyo se derivan (`src/features/catalog/brand.ts`).
 El panel de administración no hereda eso: es una herramienta de uso diario, con
 fondo claro, densidad alta y sólo un acento de marca.
 
-El filo de animal print sigue siendo de FITMÉ: está escrito en el CSS y no
-sale todavía de la configuración de cada tienda.
+El filo de animal print es del tema `catalogo`, pero su SVG vive en el CSS
+global con los colores escritos: no sigue a la paleta de la tienda.

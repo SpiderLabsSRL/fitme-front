@@ -142,6 +142,8 @@ export interface StoreBrand {
 export interface StoreInfo {
   name: string;
   slug: string;
+  /** El tema con el que la tienda se dibuja. */
+  theme: string;
   whatsapp: string;
   aboutText: string;
   instagram: string;

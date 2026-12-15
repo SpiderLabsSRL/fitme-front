@@ -321,12 +321,70 @@ El token lleva la tienda (`tid`). Una sesión abierta en una tienda no vale en
 otra aunque la firma sea nuestra, y el repositorio de usuarios ya está atado
 a la tienda, así que hacen falta las dos cosas para entrar.
 
-### 7.4 Marca
+### 7.4 Marca y tema
 
 Los colores, el logo, las redes y los textos viven en `app_settings` de cada
-tienda, y `/api/shop/store` los sirve junto con su nombre. La página los
-aplica sobre las variables CSS del tema, así que un solo despliegue del front
-sirve a todas. Con cuatro colores alcanza: los tonos de apoyo se derivan.
+tienda, y `/api/shop/store` los sirve junto con su nombre y su tema. Un solo
+despliegue del front sirve a todas.
+
+Son dos niveles distintos y conviene no confundirlos:
+
+- **El tema** cambia la estructura: el armado de la cabecera, la portada, la
+  grilla, la ficha. Dos tiendas con temas distintos no se parecen en nada.
+- **Los colores** sólo pintan. Con cuatro alcanza: los tonos de apoyo se
+  derivan. Un color vacío quiere decir "el que traiga el tema", así que una
+  tienda que no eligió nada se ve como su tema la pensó.
+
+#### El contrato de temas
+
+Un tema cambia cómo se ve la tienda, nunca qué hace. Las pantallas traen los
+datos, guardan el estado y exponen las acciones; el tema recibe todo eso y
+decide el maquetado. Ningún slot agrega al carrito ni llama a la API: recibe
+`onAgregar` y lo dispara. Si un tema pudiera reimplementar el carrito, en
+seis meses tendríamos el mismo error arreglado en dos temas y sin arreglar en
+el tercero.
+
+Son siete piezas, las que llevan la identidad:
+
+| Pieza | Qué decide |
+|---|---|
+| `Layout` | cabecera, navegación, pie |
+| `Portada` | el primer golpe de vista |
+| `Filtros` | categorías, búsqueda, sólo descuento |
+| `Grilla` | el listado, su lienzo y sus estados |
+| `Tarjeta` | cómo se presenta una prenda |
+| `Ficha` | la pantalla de la prenda |
+| `Estado` | cargando, vacío y error |
+
+El carrito, el checkout, el seguimiento y Nosotros son comunes: son pantallas
+de trámite, y duplicarlas sólo multiplicaría los errores. Se pintan con los
+tokens y usan el `Estado` del tema.
+
+Los temas se cargan a pedido (`React.lazy` detrás de `cargarTema`), así que
+una tienda baja el suyo y nada más: cada tema pesa unos 12 kB aparte del
+grueso de la aplicación.
+
+#### La suite de conformidad
+
+Una sola prueba parametrizada corre contra todos los temas y comprueba lo
+mismo en cada uno: que la tarjeta muestre precio y lleve a la ficha, que
+AGOTADO se vea, que no se pueda agregar sin elegir variante, que una talla
+agotada esté deshabilitada, que el error tenga `role="alert"`, que el vacío
+por filtro se distinga del vacío por tienda sin prendas. Un archivo, N temas.
+**El tema que no la pasa, no se publica.**
+
+#### Temas de la casa
+
+| Tema | Qué es |
+|---|---|
+| `nordico` | Papel claro, foto grande de portada, grilla pareja. El de fábrica. |
+| `catalogo` | Papel mantequilla, animal print y prendas sobre fondo oscuro. El original de FITMÉ. |
+
+Agregar uno es una carpeta que cumpla el contrato, una línea en
+`registry.ts`, su entrada en `CATALOGO_DE_TEMAS` y su slug en
+`TEMAS_DISPONIBLES` del backend, que es lo que impide guardar un tema que no
+existe. La conformidad comprueba que la lista del panel y el tema digan lo
+mismo.
 
 ### 7.5 Alta de una tienda
 
@@ -344,8 +402,12 @@ primer administrador. Es idempotente: volver a correrlo agrega lo que falte.
 
 ### 7.6 Lo que queda pendiente
 
-- El filo de animal print es de FITMÉ: está escrito en el CSS, no sale de la
-  configuración. Una tienda que no lo quiera necesita poder apagarlo.
+- El filo de animal print vive en el CSS global, no en el tema `catalogo`
+  que lo usa. Una tienda con ese tema y otra paleta se lleva el print en
+  marrón, porque el SVG tiene los colores escritos. Para que siga a la
+  tienda hay que generarlo con los tokens.
+- La portada del tema `nordico` usa la primera prenda del catálogo. Lo que
+  corresponde es que la tienda elija su foto de portada desde el panel.
 - No hay panel de plataforma: suspender una tienda o cambiarle el plan es
   SQL o un comando. Fue una decisión, no un olvido.
 - El job de reservas vencidas recorre tienda por tienda. Con muchas tiendas

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyBrand, shade } from './brand.js';
+import { applyBrand, applyFuentes, shade } from './tokens.js';
 import type { StoreBrand } from '@/shared/api/types.js';
 
 function aBrand(overrides: Partial<StoreBrand> = {}): StoreBrand {
@@ -29,6 +29,23 @@ describe('shade', () => {
 
   it('deja igual lo que no es un color', () => {
     expect(shade('verde', 0.5)).toBe('verde');
+  });
+});
+
+describe('applyFuentes', () => {
+  it('carga la hoja una sola vez aunque se repita el tema', () => {
+    const fuentes = { href: 'https://fuentes.test/archivo.css', cuerpo: 'Archivo', titulo: 'Archivo' };
+    applyFuentes(fuentes);
+    applyFuentes(fuentes);
+    expect(document.querySelectorAll('link[data-tema-fuente]')).toHaveLength(1);
+    expect(document.documentElement.style.getPropertyValue('--font-sans')).toBe('Archivo');
+  });
+
+  it('no pide una hoja cuando el tema usa fuentes del sistema', () => {
+    const antes = document.querySelectorAll('link[data-tema-fuente]').length;
+    applyFuentes({ cuerpo: 'system-ui', titulo: 'system-ui' });
+    expect(document.querySelectorAll('link[data-tema-fuente]')).toHaveLength(antes);
+    expect(document.documentElement.style.getPropertyValue('--font-sans')).toBe('system-ui');
   });
 });
 

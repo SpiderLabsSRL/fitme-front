@@ -1,17 +1,18 @@
 import { useBundles } from '@/features/catalog/catalog.api.js';
 import { useCart } from '@/features/cart/cart.store.js';
 import { Button, ButtonLink } from '@/shared/ui/Button.js';
-import { EmptyState, ErrorNote, Spinner } from '@/shared/ui/Feedback.js';
+import { useTema } from '@/themes/context.js';
 import { formatBs } from '@/shared/ui/money.js';
 
 export function BundlesPage() {
   const { data, isPending, isError } = useBundles();
   const addBundle = useCart((state) => state.addBundle);
+  const { Estado } = useTema();
 
   if (isPending) {
     return (
       <div className="mx-auto max-w-6xl px-5 py-20 sm:px-12">
-        <Spinner label="Cargando conjuntos" />
+        <Estado tono="cargando" titulo="Cargando conjuntos" />
       </div>
     );
   }
@@ -19,7 +20,11 @@ export function BundlesPage() {
   if (isError) {
     return (
       <div className="mx-auto max-w-6xl px-5 py-20 sm:px-12">
-        <ErrorNote message="No pudimos cargar los conjuntos. Probá recargar la página." />
+        <Estado
+          tono="error"
+          titulo="No pudimos cargar los conjuntos"
+          detalle="Probá recargar la página."
+        />
       </div>
     );
   }
@@ -27,10 +32,11 @@ export function BundlesPage() {
   if (data.items.length === 0) {
     return (
       <div className="mx-auto max-w-6xl px-5 py-16 sm:px-12">
-        <EmptyState
-          title="Todavía no hay conjuntos armados"
-          description="Cuando armemos combos con descuento los vas a ver acá."
-          action={<ButtonLink to="/">Ver el catálogo</ButtonLink>}
+        <Estado
+          tono="vacio"
+          titulo="Todavía no hay conjuntos armados"
+          detalle="Cuando armemos combos con descuento los vas a ver acá."
+          accion={<ButtonLink to="/">Ver el catálogo</ButtonLink>}
         />
       </div>
     );
@@ -46,7 +52,7 @@ export function BundlesPage() {
       <div className="mt-12 grid gap-12 sm:grid-cols-2">
         {data.items.map((bundle) => (
           <article key={bundle.id}>
-            <div className="aspect-[5/4] bg-cocoa">
+            <div className="aspect-[5/4] bg-butter-deep">
               {bundle.coverUrl ? (
                 <img
                   src={bundle.coverUrl}
