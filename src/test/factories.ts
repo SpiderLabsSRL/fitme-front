@@ -1,4 +1,20 @@
-import type { PublicProduct, PublicVariant } from '@/shared/api/types.js';
+import type { ProductImage, PublicProduct, PublicVariant } from '@/shared/api/types.js';
+
+/** Por defecto, una foto de estudio: vertical, que es lo que sube una tienda de ropa. */
+export function anImage(overrides: Partial<ProductImage> = {}): ProductImage {
+  return {
+    id: 'img-1',
+    colorId: null,
+    thumbUrl: 'https://cdn.example/thumb.webp',
+    cardUrl: 'https://cdn.example/card.webp',
+    fullUrl: 'https://cdn.example/full.webp',
+    placeholder: '',
+    width: 800,
+    height: 1000,
+    alt: 'Enterizo manga cero de frente',
+    ...overrides,
+  };
+}
 
 export function aVariant(overrides: Partial<PublicVariant> = {}): PublicVariant {
   return {

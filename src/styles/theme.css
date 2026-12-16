@@ -23,6 +23,8 @@
   /* Panel: herramienta de trabajo, no vidriera. */
   --color-panel: #fbfaf7;
   --color-panel-line: #e5e0d6;
+  /* El hueco donde se apoya una foto recortada: neutro, para no teñirla. */
+  --color-panel-sunk: #f1eee7;
   --color-panel-ink: #2e2420;
   --color-panel-muted: #7c7067;
 

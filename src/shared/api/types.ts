@@ -13,6 +13,8 @@ export interface ProductImage {
   cardUrl: string;
   fullUrl: string;
   placeholder: string;
+  width: number;
+  height: number;
   alt: string;
 }
 

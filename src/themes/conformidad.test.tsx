@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@/test/render.js';
-import { aProduct, aVariant } from '@/test/factories.js';
+import { aProduct, aVariant, anImage } from '@/test/factories.js';
 import { CATALOGO_DE_TEMAS } from './registry.js';
 import { tema as nordico } from './nordico/index.js';
 import { tema as catalogo } from './catalogo/index.js';
@@ -100,6 +100,19 @@ describe.each(TEMAS.map((tema) => [tema.slug, tema] as const))('tema %s', (_slug
     it('muestra el nombre de la tienda aunque todavía no haya fotos', () => {
       renderWithProviders(
         <Portada nombre="FITMÉ" tienda={tienda} destacada={undefined} />,
+        '/',
+        tema,
+      );
+      expect(screen.getByRole('heading', { name: 'FITMÉ' })).toBeInTheDocument();
+    });
+
+    // Un tema puede no querer foto en la portada —`catalogo` abre con el
+    // logotipo solo—, así que acá sólo se exige que no se rompa al recibir
+    // una. Lo que cada tema hace con ella es suyo y se prueba al lado suyo.
+    it('aguanta una prenda destacada con foto', () => {
+      const destacada = aProduct({ images: [anImage()] });
+      renderWithProviders(
+        <Portada nombre="FITMÉ" tienda={tienda} destacada={destacada} />,
         '/',
         tema,
       );

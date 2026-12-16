@@ -285,7 +285,9 @@ export function ProductEditorPage() {
                 <img
                   src={image.thumbUrl}
                   alt={image.alt}
-                  className="h-32 w-28 bg-cocoa object-contain"
+                  width={image.width}
+                  height={image.height}
+                  className="h-32 w-28 border border-panel-line bg-panel-sunk object-contain"
                 />
                 <button
                   type="button"
