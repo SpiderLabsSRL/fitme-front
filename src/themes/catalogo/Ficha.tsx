@@ -32,8 +32,8 @@ export function Ficha({
               <img
                 src={foto.fullUrl}
                 alt={foto.alt}
-                width={1600}
-                height={2000}
+                width={foto.width}
+                height={foto.height}
                 className="h-full w-full object-contain"
               />
             ) : (

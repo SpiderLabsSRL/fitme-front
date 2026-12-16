@@ -83,6 +83,14 @@ export function useArchiveProduct() {
   });
 }
 
+export function useUnarchiveProduct() {
+  const invalidate = useInvalidate('admin', 'shop');
+  return useMutation({
+    mutationFn: (id: string) => api.post<void>(`${A}/products/${id}/unarchive`, {}),
+    onSuccess: invalidate,
+  });
+}
+
 export function useUploadImage() {
   const invalidate = useInvalidate('admin', 'shop');
   return useMutation({

@@ -4,6 +4,7 @@ import {
   useAdminProducts,
   useArchiveProduct,
   useSetProductVisibility,
+  useUnarchiveProduct,
 } from '@/features/admin/admin.api.js';
 import { ButtonLink } from '@/shared/ui/Button.js';
 import { ErrorNote, Spinner } from '@/shared/ui/Feedback.js';
@@ -17,6 +18,7 @@ export function ProductsPage() {
   const products = useAdminProducts(search, includeArchived);
   const setVisibility = useSetProductVisibility();
   const archive = useArchiveProduct();
+  const unarchive = useUnarchiveProduct();
 
   return (
     <>
@@ -43,13 +45,13 @@ export function ProductsPage() {
         </label>
       </div>
 
-      {archive.isError ? (
+      {archive.isError || unarchive.isError ? (
         <div className="mb-4">
           <ErrorNote
             message={
-              archive.error instanceof ApiError
-                ? archive.error.message
-                : 'No pudimos archivar la prenda.'
+              (archive.error ?? unarchive.error) instanceof ApiError
+                ? (archive.error ?? unarchive.error)!.message
+                : 'No pudimos cambiar el archivo de la prenda.'
             }
           />
         </div>
@@ -98,26 +100,36 @@ export function ProductsPage() {
                   )}
                 </Cell>
                 <Cell align="right">
-                  {!product.isArchived ? (
-                    <div className="flex justify-end gap-3 text-xs font-semibold">
+                  <div className="flex justify-end gap-3 text-xs font-semibold">
+                    {product.isArchived ? (
                       <button
                         type="button"
                         className="underline underline-offset-4"
-                        onClick={() =>
-                          setVisibility.mutate({ id: product.id, isVisible: !product.isVisible })
-                        }
+                        onClick={() => unarchive.mutate(product.id)}
                       >
-                        {product.isVisible ? 'Ocultar' : 'Mostrar'}
+                        Sacar del archivo
                       </button>
-                      <button
-                        type="button"
-                        className="text-berry underline underline-offset-4"
-                        onClick={() => archive.mutate(product.id)}
-                      >
-                        Archivar
-                      </button>
-                    </div>
-                  ) : null}
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className="underline underline-offset-4"
+                          onClick={() =>
+                            setVisibility.mutate({ id: product.id, isVisible: !product.isVisible })
+                          }
+                        >
+                          {product.isVisible ? 'Ocultar' : 'Mostrar'}
+                        </button>
+                        <button
+                          type="button"
+                          className="text-berry underline underline-offset-4"
+                          onClick={() => archive.mutate(product.id)}
+                        >
+                          Archivar
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </Cell>
               </Row>
             );

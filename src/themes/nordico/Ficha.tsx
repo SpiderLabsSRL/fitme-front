@@ -49,8 +49,8 @@ export function Ficha({
                     key={imagen.id}
                     src={imagen.fullUrl}
                     alt={imagen.alt}
-                    width={1600}
-                    height={2000}
+                    width={imagen.width}
+                    height={imagen.height}
                     className="aspect-[4/5] w-full bg-butter-deep object-cover"
                   />
                 ))}
@@ -62,8 +62,8 @@ export function Ficha({
               <img
                 src={foto.fullUrl}
                 alt={foto.alt}
-                width={1600}
-                height={2000}
+                width={foto.width}
+                height={foto.height}
                 className="aspect-[4/5] w-full bg-butter-deep object-cover"
               />
             ) : (

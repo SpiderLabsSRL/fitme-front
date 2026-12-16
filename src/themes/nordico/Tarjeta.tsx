@@ -24,8 +24,8 @@ export function Tarjeta({ prenda }: TarjetaProps) {
             src={portada.cardUrl}
             alt={portada.alt}
             loading="lazy"
-            width={800}
-            height={1000}
+            width={portada.width}
+            height={portada.height}
             style={
               portada.placeholder
                 ? { backgroundImage: `url(${portada.placeholder})`, backgroundSize: 'cover' }

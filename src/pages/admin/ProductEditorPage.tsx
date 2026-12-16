@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   useAdminCategories,
   useAdminProduct,
@@ -42,6 +42,31 @@ export function ProductEditorPage() {
   const [isVisible, setIsVisible] = useState(true);
   const [variants, setVariants] = useState<DraftVariant[]>([]);
   const [uploadColorId, setUploadColorId] = useState('');
+
+  /**
+   * Las fotos, separadas por color, porque en una sola fila revuelta no hay
+   * forma de saber cuál es de cuál. Con un color elegido arriba se ve sólo
+   * ese: así la pantalla muestra exactamente lo que se está por tocar.
+   *
+   * Un color puede tener varias fotos y así se ve acá, igual que en la
+   * tienda, donde la ficha muestra todas las del color elegido.
+   */
+  const gruposDeFotos = useMemo(() => {
+    const imagenes = existing.data?.images ?? [];
+    const variantes = existing.data?.variants ?? [];
+    const colores = [...new Map(variantes.map((v) => [v.colorId, v.colorName])).entries()];
+    const todos = [
+      { id: '', nombre: 'Para toda la prenda' },
+      ...colores.map(([id, nombre]) => ({ id, nombre })),
+    ];
+    return todos
+      .filter((grupo) => !uploadColorId || grupo.id === uploadColorId)
+      .map((grupo) => ({
+        ...grupo,
+        fotos: imagenes.filter((imagen) => (imagen.colorId ?? '') === grupo.id),
+      }))
+      .filter((grupo) => grupo.fotos.length > 0);
+  }, [existing.data, uploadColorId]);
 
   /**
    * Una categoría oculta no se muestra en la tienda, así que colgar una
@@ -108,6 +133,13 @@ export function ProductEditorPage() {
 
   return (
     <>
+      <Link
+        to="/admin/prendas"
+        className="mb-3 inline-block text-sm text-panel-muted underline underline-offset-4 hover:text-panel-ink"
+      >
+        ← Todas las prendas
+      </Link>
+
       <PageHeader
         title={id ? 'Editar prenda' : 'Nueva prenda'}
         description="El precio vive en la prenda. Una variante sólo lleva precio propio si hace falta."
@@ -246,7 +278,10 @@ export function ProductEditorPage() {
           </p>
 
           <div className="mb-4 flex flex-wrap items-end gap-3">
-            <Labeled label="Asociar a un color">
+            <Labeled
+              label="Asociar a un color"
+              hint="Abajo quedan a la vista sólo las fotos de ese color."
+            >
               <select
                 className={inputClass}
                 value={uploadColorId}
@@ -291,26 +326,43 @@ export function ProductEditorPage() {
             />
           ) : null}
 
-          <div className="flex flex-wrap gap-3">
-            {existing.data.images.map((image) => (
-              <figure key={image.id} className="w-28">
-                <img
-                  src={image.thumbUrl}
-                  alt={image.alt}
-                  width={image.width}
-                  height={image.height}
-                  className="h-32 w-28 border border-panel-line bg-panel-sunk object-contain"
-                />
-                <button
-                  type="button"
-                  className="mt-1 text-xs text-berry underline underline-offset-4"
-                  onClick={() => deleteImage.mutate(image.id)}
-                >
-                  Quitar
-                </button>
-              </figure>
-            ))}
-          </div>
+          {gruposDeFotos.length === 0 ? (
+            <p className="text-sm text-panel-muted">
+              {uploadColorId
+                ? 'Todavía no hay fotos de este color.'
+                : 'Todavía no hay fotos de esta prenda.'}
+            </p>
+          ) : (
+            <div className="space-y-5">
+              {gruposDeFotos.map((grupo) => (
+                <div key={grupo.id || 'general'}>
+                  <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-panel-muted">
+                    {grupo.nombre} · {grupo.fotos.length}
+                  </h4>
+                  <div className="flex flex-wrap gap-3">
+                    {grupo.fotos.map((image) => (
+                      <figure key={image.id} className="w-28">
+                        <img
+                          src={image.thumbUrl}
+                          alt={image.alt}
+                          width={image.width}
+                          height={image.height}
+                          className="h-32 w-28 border border-panel-line bg-panel-sunk object-contain"
+                        />
+                        <button
+                          type="button"
+                          className="mt-1 text-xs text-berry underline underline-offset-4"
+                          onClick={() => deleteImage.mutate(image.id)}
+                        >
+                          Quitar
+                        </button>
+                      </figure>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
 
           <h3 className="mb-2 mt-6 text-sm font-semibold">Visibilidad por variante</h3>
           <div className="flex flex-wrap gap-2">
