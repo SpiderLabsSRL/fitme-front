@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   useAdminCategories,
   useAdminProducts,
@@ -145,10 +145,23 @@ function DiscountForm({ discount, onClose }: { discount: Discount | null; onClos
     ),
   );
 
-  const options =
-    scope === 'CATEGORY'
-      ? (categories.data?.items ?? []).map((item) => ({ id: item.id, label: item.name }))
-      : (products.data?.items ?? []).map((item) => ({ id: item.id, label: item.name }));
+  /**
+   * Una categoría oculta no se muestra en la tienda, así que un descuento
+   * colgado de ahí no rebaja nada y parece un descuento que no funciona. Se
+   * ofrecen sólo las que están a la vista, salvo que este descuento ya apunte
+   * a una oculta: esa queda marcada, para no sacársela por detrás al guardar.
+   */
+  const options = useMemo(() => {
+    if (scope === 'CATEGORY') {
+      return (categories.data?.items ?? [])
+        .filter((item) => item.isVisible !== false || picked.has(item.id))
+        .map((item) => ({
+          id: item.id,
+          label: item.isVisible === false ? `${item.name} (oculta)` : item.name,
+        }));
+    }
+    return (products.data?.items ?? []).map((item) => ({ id: item.id, label: item.name }));
+  }, [scope, categories.data, products.data, picked]);
 
   const toggle = (id: string) =>
     setPicked((current) => {
@@ -240,6 +253,13 @@ function DiscountForm({ discount, onClose }: { discount: Discount | null; onClos
           </div>
 
           <div className="max-h-52 overflow-y-auto border border-panel-line p-2">
+            {options.length === 0 ? (
+              <p className="py-1 text-sm text-panel-muted">
+                {scope === 'CATEGORY'
+                  ? 'No hay categorías a la vista en la tienda.'
+                  : 'Todavía no hay prendas cargadas.'}
+              </p>
+            ) : null}
             {options.map((option) => (
               <label key={option.id} className="flex items-center gap-2 py-1 text-sm">
                 <input
