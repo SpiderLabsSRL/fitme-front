@@ -2,6 +2,8 @@ export type Availability = 'DISPONIBLE' | 'ULTIMAS' | 'AGOTADO';
 export type OrderStatus = 'PENDING' | 'COMPLETED' | 'CANCELLED';
 export type OrderChannel = 'WEB' | 'MANUAL';
 export type Fulfillment = 'PICKUP' | 'TRY_ON' | 'CITY_DELIVERY' | 'NATIONAL_SHIPPING';
+/** Una venta registrada a mano ya está cerrada: se entregó, no se probó. */
+export type ManualFulfillment = Exclude<Fulfillment, 'TRY_ON'>;
 export type DiscountType = 'PERCENT' | 'FIXED_AMOUNT' | 'FIXED_PRICE';
 export type DiscountScope = 'VARIANT' | 'PRODUCT' | 'CATEGORY';
 export type DiscountEndMode = 'NONE' | 'DATE' | 'STOCK_OUT';

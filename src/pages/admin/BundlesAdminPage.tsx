@@ -111,8 +111,11 @@ function BundleForm({ onClose }: { onClose: () => void }) {
           />
         </Labeled>
 
+        {/* Un conjunto se define una vez y se vende muchas: una talla agotada hoy
+            puede volver mañana, así que acá sí se puede elegir. */}
         <VariantPicker
           label="Agregar una prenda al conjunto"
+          incluirAgotadas
           onPick={(variant) =>
             setItems((current) =>
               current.some((item) => item.variantId === variant.variantId)

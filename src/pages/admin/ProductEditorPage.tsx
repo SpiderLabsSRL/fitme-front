@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   useAdminCategories,
@@ -42,6 +42,17 @@ export function ProductEditorPage() {
   const [isVisible, setIsVisible] = useState(true);
   const [variants, setVariants] = useState<DraftVariant[]>([]);
   const [uploadColorId, setUploadColorId] = useState('');
+
+  /**
+   * Una categoría oculta no se muestra en la tienda, así que colgar una
+   * prenda nueva de ahí es casi siempre un descuido. Se ofrecen sólo las que
+   * están a la vista, salvo que la prenda ya esté en una oculta: en ese caso
+   * aparece marcada, para no cambiársela por detrás al guardar.
+   */
+  const categoriasElegibles = useMemo(() => {
+    const todas = categories.data?.items ?? [];
+    return todas.filter((categoria) => categoria.isVisible !== false || categoria.id === categoryId);
+  }, [categories.data, categoryId]);
 
   useEffect(() => {
     const product = existing.data;
@@ -131,9 +142,10 @@ export function ProductEditorPage() {
                 onChange={(event) => setCategoryId(event.target.value)}
               >
                 <option value="">Sin categoría</option>
-                {categories.data?.items.map((category) => (
+                {categoriasElegibles.map((category) => (
                   <option key={category.id} value={category.id}>
                     {category.name}
+                    {category.isVisible === false ? ' (oculta)' : ''}
                   </option>
                 ))}
               </select>

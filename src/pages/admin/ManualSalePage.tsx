@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useRegisterSale } from '@/features/admin/admin.api.js';
+import { DEPARTMENTS, MANUAL_FULFILLMENT } from '@/features/checkout/fulfillment.js';
+import type { ManualFulfillment } from '@/shared/api/types.js';
 import { ApiError } from '@/shared/api/client.js';
 import { Button } from '@/shared/ui/Button.js';
 import { ErrorNote } from '@/shared/ui/Feedback.js';
@@ -19,11 +21,18 @@ export function ManualSalePage() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [note, setNote] = useState('');
+  const [fulfillment, setFulfillment] = useState<ManualFulfillment>('PICKUP');
+  const [city, setCity] = useState('');
+  const [address, setAddress] = useState('');
   const [discountType, setDiscountType] = useState<'NONE' | 'PERCENT' | 'FIXED_AMOUNT'>('NONE');
   const [discountValue, setDiscountValue] = useState('');
   const [lastCode, setLastCode] = useState<string | null>(null);
 
   const register = useRegisterSale();
+  const entrega = MANUAL_FULFILLMENT.find((opcion) => opcion.value === fulfillment);
+
+  const quitar = (variantId: string) =>
+    setLines((current) => current.filter((line) => line.variantId !== variantId));
 
   const subtotal = lines.reduce((sum, line) => sum + line.priceCents * line.quantity, 0);
   const discount =
@@ -39,6 +48,9 @@ export function ManualSalePage() {
       items: lines.map((line) => ({ variantId: line.variantId, quantity: line.quantity })),
       name: name || null,
       phone: phone || null,
+      fulfillment,
+      city: entrega?.needsCity ? city || null : null,
+      address: entrega?.needsAddress ? address || null : null,
       note: note || null,
       discount:
         discountType === 'NONE'
@@ -53,6 +65,9 @@ export function ManualSalePage() {
     setName('');
     setPhone('');
     setNote('');
+    setFulfillment('PICKUP');
+    setCity('');
+    setAddress('');
     setDiscountType('NONE');
     setDiscountValue('');
   };
@@ -127,6 +142,14 @@ export function ManualSalePage() {
                     <span className="w-24 text-right text-sm font-semibold">
                       {formatBs(line.priceCents * line.quantity)}
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => quitar(line.variantId)}
+                      className="text-xs text-berry underline underline-offset-4"
+                      aria-label={`Quitar ${line.label}`}
+                    >
+                      Quitar
+                    </button>
                   </div>
                 </li>
               ))}
@@ -156,6 +179,48 @@ export function ManualSalePage() {
                 placeholder="70012345"
               />
             </Labeled>
+
+            <Labeled label="Cómo se entregó">
+              <select
+                className={inputClass}
+                value={fulfillment}
+                onChange={(event) => setFulfillment(event.target.value as ManualFulfillment)}
+              >
+                {MANUAL_FULFILLMENT.map((opcion) => (
+                  <option key={opcion.value} value={opcion.value}>
+                    {opcion.label}
+                  </option>
+                ))}
+              </select>
+            </Labeled>
+
+            {entrega?.needsCity ? (
+              <Labeled label="Departamento">
+                <select
+                  className={inputClass}
+                  value={city}
+                  onChange={(event) => setCity(event.target.value)}
+                >
+                  <option value="">Elegí uno</option>
+                  {DEPARTMENTS.map((departamento) => (
+                    <option key={departamento} value={departamento}>
+                      {departamento}
+                    </option>
+                  ))}
+                </select>
+              </Labeled>
+            ) : null}
+
+            {entrega?.needsAddress ? (
+              <Labeled label="Dirección">
+                <input
+                  className={inputClass}
+                  value={address}
+                  onChange={(event) => setAddress(event.target.value)}
+                  placeholder="Calle, número, referencia"
+                />
+              </Labeled>
+            ) : null}
 
             <div className="grid grid-cols-2 gap-3">
               <Labeled label="Descuento">
