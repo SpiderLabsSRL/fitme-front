@@ -1,3 +1,5 @@
+import { clearToken, readToken } from './token.js';
+
 const BASE = import.meta.env.VITE_API_URL ?? '';
 
 export class ApiError extends Error {
@@ -26,7 +28,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   const response = await fetch(`${BASE}${path}`, {
     method: options.method ?? 'GET',
     credentials: 'include',
-    headers: options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' },
+    headers: cabeceras(options.body),
     body:
       options.body instanceof FormData
         ? options.body
@@ -35,6 +37,10 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
           : undefined,
     signal: options.signal,
   });
+
+  // La sesión venció o el token ya no vale: guardarlo no sirve de nada y
+  // hace que la próxima visita arranque creyendo que hay sesión.
+  if (response.status === 401) clearToken();
 
   if (response.status === 204) return undefined as T;
 
@@ -51,6 +57,18 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   }
 
   return payload as T;
+}
+
+/**
+ * `FormData` elige su propio Content-Type, con el separador adentro: ponerlo
+ * a mano rompe la subida de fotos.
+ */
+function cabeceras(body: unknown): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (!(body instanceof FormData)) headers['Content-Type'] = 'application/json';
+  const token = readToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
 }
 
 export const api = {

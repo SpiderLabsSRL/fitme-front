@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/shared/api/client.js';
+import { clearToken, saveToken } from '@/shared/api/token.js';
 import type { Principal } from '@/shared/api/types.js';
 
 export function useSession() {
@@ -15,9 +16,12 @@ export function useLogin() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: { email: string; password: string }) =>
-      api.post<{ principal: Principal }>('/api/auth/login', input),
+      api.post<{ token: string; principal: Principal }>('/api/auth/login', input),
     onSuccess: (data) => {
-      queryClient.setQueryData(['auth', 'me'], data);
+      // Sin esto la sesión depende sólo de la cookie, que no sobrevive a un
+      // panel y una API en dominios distintos.
+      saveToken(data.token);
+      queryClient.setQueryData(['auth', 'me'], { principal: data.principal });
     },
   });
 }
@@ -26,7 +30,10 @@ export function useLogout() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => api.post<void>('/api/auth/logout'),
-    onSuccess: () => queryClient.clear(),
+    onSuccess: () => {
+      clearToken();
+      queryClient.clear();
+    },
   });
 }
 
