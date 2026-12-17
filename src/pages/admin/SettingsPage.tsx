@@ -5,7 +5,7 @@ import {
   useCreateCategory,
   useCreateColor,
   useCreateSize,
-  useSaveSetting,
+  useSaveSettings,
   useSettings,
   useSizes,
 } from '@/features/admin/admin.api.js';
@@ -35,7 +35,7 @@ const BRAND_COLORS: { key: string; label: string; hint: string }[] = [
 
 export function SettingsPage() {
   const settings = useSettings();
-  const save = useSaveSetting();
+  const save = useSaveSettings();
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [agingDays, setAgingDays] = useState('90');
   const [saved, setSaved] = useState(false);
@@ -52,18 +52,16 @@ export function SettingsPage() {
 
   if (settings.isPending) return <Spinner label="Cargando la configuración" />;
 
+  /** Todo junto, en un solo pedido: o entra la pantalla entera o no entra nada. */
   const saveAll = async () => {
-    for (const field of TEXT_FIELDS) {
-      await save.mutateAsync({ key: field.key, value: draft[field.key] ?? '' });
-    }
-    for (const color of BRAND_COLORS) {
-      await save.mutateAsync({ key: color.key, value: draft[color.key] ?? '' });
-    }
-    await save.mutateAsync({ key: 'brand.theme', value: draft['brand.theme'] ?? 'nordico' });
-    await save.mutateAsync({
-      key: 'inventory.agingThresholdDays',
-      value: Number(agingDays) || 90,
-    });
+    const values: Record<string, unknown> = {
+      'brand.theme': draft['brand.theme'] ?? 'nordico',
+      'inventory.agingThresholdDays': Number(agingDays) || 90,
+    };
+    for (const field of TEXT_FIELDS) values[field.key] = draft[field.key] ?? '';
+    for (const color of BRAND_COLORS) values[color.key] = draft[color.key] ?? '';
+
+    await save.mutateAsync(values);
     setSaved(true);
   };
 

@@ -382,11 +382,26 @@ export function useSettings() {
   });
 }
 
-export function useSaveSetting() {
-  const invalidate = useInvalidate('admin', 'shop');
+/**
+ * Toda la pantalla de configuración en un pedido.
+ *
+ * Antes se guardaba clave por clave: trece escrituras, cada una invalidando
+ * el panel entero y volviendo a leer colores, tallas y categorías que no
+ * habían cambiado. Con el panel y la API en dominios distintos cada pedido
+ * paga además su preflight, así que un botón movía casi noventa solicitudes.
+ *
+ * La respuesta trae la configuración ya guardada, así que no hace falta
+ * volver a leerla: se deja puesta y listo.
+ */
+export function useSaveSettings() {
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: { key: string; value: unknown }) =>
-      api.put<unknown>(`${A}/settings/${input.key}`, { value: input.value }),
-    onSuccess: invalidate,
+    mutationFn: (values: Record<string, unknown>) =>
+      api.put<Record<string, unknown>>(`${A}/settings`, values),
+    onSuccess: (settings) => {
+      queryClient.setQueryData(['admin', 'settings'], settings);
+      // La tienda sí cambia de aspecto: su consulta queda para refrescar.
+      queryClient.invalidateQueries({ queryKey: ['shop'] });
+    },
   });
 }
