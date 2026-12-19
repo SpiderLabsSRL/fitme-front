@@ -148,6 +148,8 @@ export interface StoreInfo {
   slug: string;
   /** El tema con el que la tienda se dibuja. */
   theme: string;
+  /** Si tiene conjuntos vigentes: la que no los usa no muestra la sección. */
+  hasBundles: boolean;
   whatsapp: string;
   aboutText: string;
   instagram: string;

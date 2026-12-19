@@ -6,11 +6,21 @@ import { TemaProvider, useTema } from '@/themes/context.js';
 import type { NavItem } from '@/themes/contract.js';
 import type { StoreInfo } from '@/shared/api/types.js';
 
-const NAV: NavItem[] = [
-  { to: '/', label: 'Catálogo', end: true },
-  { to: '/conjuntos', label: 'Conjuntos', end: false },
-  { to: '/nosotros', label: 'Nosotros', end: false },
-];
+/**
+ * El menú de la tienda.
+ *
+ * Los conjuntos aparecen sólo si la tienda tiene alguno: una zapatería no
+ * los arma, y un menú que lleva a una página vacía se lee como una tienda
+ * rota. En el panel la sección está siempre, porque si no, no habría por
+ * dónde crear el primero.
+ */
+function navDe(tienda: StoreInfo | undefined): NavItem[] {
+  return [
+    { to: '/', label: 'Catálogo', end: true },
+    ...(tienda?.hasBundles ? [{ to: '/conjuntos', label: 'Conjuntos', end: false }] : []),
+    { to: '/nosotros', label: 'Nosotros', end: false },
+  ];
+}
 
 /**
  * El marco de la tienda. No dibuja nada: trae los datos de la tienda, carga
@@ -19,8 +29,10 @@ const NAV: NavItem[] = [
 export function StoreLayout() {
   const { data: tienda } = useStoreInfo();
 
+  // El título lleva el nombre de la tienda y nada más: cualquier bajada que
+  // escribamos acá sería de una sola tienda, y las otras la heredarían.
   useEffect(() => {
-    if (tienda?.name) document.title = `${tienda.name} — Ropa deportiva`;
+    if (tienda?.name) document.title = tienda.name;
   }, [tienda?.name]);
 
   return (
@@ -36,9 +48,9 @@ function Marco({ tienda }: { tienda: StoreInfo | undefined }) {
 
   return (
     <Layout
-      nombre={tienda?.name ?? 'FITMÉ'}
+      nombre={tienda?.name?.trim() || 'Tienda'}
       tienda={tienda}
-      nav={NAV}
+      nav={navDe(tienda)}
       prendasEnCarrito={countItems(lineas)}
     >
       <Outlet />

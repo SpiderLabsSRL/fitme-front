@@ -9,6 +9,7 @@ const tienda: StoreInfo = {
   name: 'FITMÉ',
   slug: 'fitme',
   theme: 'nordico',
+  hasBundles: true,
   whatsapp: '59170000000',
   aboutText: '',
   instagram: '',
