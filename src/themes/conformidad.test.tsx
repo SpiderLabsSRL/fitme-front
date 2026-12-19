@@ -5,7 +5,7 @@ import { renderWithProviders } from '@/test/render.js';
 import { aProduct, aVariant, anImage } from '@/test/factories.js';
 import { CATALOGO_DE_TEMAS } from './registry.js';
 import { tema as nordico } from './nordico/index.js';
-import { tema as catalogo } from './catalogo/index.js';
+import { tema as vitrina } from './vitrina/index.js';
 import type { Tema } from './contract.js';
 import type { StoreInfo } from '@/shared/api/types.js';
 
@@ -16,7 +16,7 @@ import type { StoreInfo } from '@/shared/api/types.js';
  * cómo se ve la tienda, pero no puede cambiar lo que la tienda hace. El que
  * no pasa esto, no se publica.
  */
-const TEMAS: Tema[] = [nordico, catalogo];
+const TEMAS: Tema[] = [nordico, vitrina];
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
@@ -106,9 +106,9 @@ describe.each(TEMAS.map((tema) => [tema.slug, tema] as const))('tema %s', (_slug
       expect(screen.getByRole('heading', { name: 'FITMÉ' })).toBeInTheDocument();
     });
 
-    // Un tema puede no querer foto en la portada —`catalogo` abre con el
-    // logotipo solo—, así que acá sólo se exige que no se rompa al recibir
-    // una. Lo que cada tema hace con ella es suyo y se prueba al lado suyo.
+    // Qué hace cada tema con la foto es suyo: `nordico` decide el maquetado
+    // según la proporción, `vitrina` la manda a sangre. Acá sólo se exige
+    // que ninguno se rompa al recibirla; el resto se prueba al lado suyo.
     it('aguanta una prenda destacada con foto', () => {
       const destacada = aProduct({ images: [anImage()] });
       renderWithProviders(

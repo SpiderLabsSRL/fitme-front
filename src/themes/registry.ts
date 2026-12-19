@@ -9,7 +9,7 @@ import type { Tema } from './contract.js';
  */
 const TEMAS: Record<string, () => Promise<{ tema: Tema }>> = {
   nordico: () => import('./nordico/index.js'),
-  catalogo: () => import('./catalogo/index.js'),
+  vitrina: () => import('./vitrina/index.js'),
 };
 
 export const TEMA_POR_DEFECTO = 'nordico';
@@ -29,9 +29,9 @@ export const CATALOGO_DE_TEMAS = [
     descripcion: 'Papel claro, foto grande de portada y grilla pareja. Sereno y de revista.',
   },
   {
-    slug: 'catalogo',
-    nombre: 'Catálogo',
-    descripcion: 'Papel mantequilla, animal print y las prendas sobre fondo oscuro.',
+    slug: 'vitrina',
+    nombre: 'Vitrina',
+    descripcion: 'Blanco y negro, foto de portada a sangre y grilla sin aire. Comercial y directo.',
   },
 ] as const;
 

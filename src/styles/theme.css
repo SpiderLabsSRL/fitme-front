@@ -73,24 +73,6 @@
 }
 
 @layer components {
-  /*
-    El filo de leopardo. En el catálogo el print nunca es fondo: entra cortado
-    por el borde de la página. Acá vive en una franja angosta y nada más.
-  */
-  .leopard-edge {
-    background-color: var(--color-butter);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='104' viewBox='0 0 40 104'%3E%3Cellipse cx='8' cy='14' rx='15' ry='11' transform='rotate(-18 8 14)' fill='%2346251B'/%3E%3Cellipse cx='8' cy='14' rx='8' ry='6' transform='rotate(-18 8 14)' fill='%23FDE4CA'/%3E%3Cellipse cx='34' cy='40' rx='14' ry='10' transform='rotate(12 34 40)' fill='%2346251B'/%3E%3Cellipse cx='34' cy='40' rx='7' ry='5' transform='rotate(12 34 40)' fill='%23FDE4CA'/%3E%3Cellipse cx='6' cy='66' rx='16' ry='11' transform='rotate(8 6 66)' fill='%2346251B'/%3E%3Cellipse cx='6' cy='66' rx='8' ry='6' transform='rotate(8 6 66)' fill='%23FDE4CA'/%3E%3Cellipse cx='32' cy='92' rx='13' ry='10' transform='rotate(-10 32 92)' fill='%2346251B'/%3E%3Cellipse cx='32' cy='92' rx='7' ry='5' transform='rotate(-10 32 92)' fill='%23FDE4CA'/%3E%3C/svg%3E");
-    background-repeat: repeat-y;
-    background-size: 100% auto;
-  }
-
-  .leopard-rule {
-    background-color: var(--color-butter);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='40' viewBox='0 0 104 40'%3E%3Cellipse cx='14' cy='6' rx='11' ry='15' transform='rotate(-18 14 6)' fill='%2346251B'/%3E%3Cellipse cx='14' cy='6' rx='6' ry='8' transform='rotate(-18 14 6)' fill='%23FDE4CA'/%3E%3Cellipse cx='40' cy='32' rx='10' ry='14' transform='rotate(12 40 32)' fill='%2346251B'/%3E%3Cellipse cx='40' cy='32' rx='5' ry='7' transform='rotate(12 40 32)' fill='%23FDE4CA'/%3E%3Cellipse cx='66' cy='4' rx='11' ry='16' transform='rotate(8 66 4)' fill='%2346251B'/%3E%3Cellipse cx='66' cy='4' rx='6' ry='8' transform='rotate(8 66 4)' fill='%23FDE4CA'/%3E%3Cellipse cx='92' cy='30' rx='10' ry='13' transform='rotate(-10 92 30)' fill='%2346251B'/%3E%3Cellipse cx='92' cy='30' rx='5' ry='6' transform='rotate(-10 92 30)' fill='%23FDE4CA'/%3E%3C/svg%3E");
-    background-repeat: repeat-x;
-    background-size: auto 100%;
-  }
-
   /* Tipografía de titular: el peso es el gesto, no el color. */
   .type-display {
     font-family: var(--font-display);
