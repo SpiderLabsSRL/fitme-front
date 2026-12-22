@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLogin } from '@/features/auth/auth.api.js';
+import { useNombreDeTienda } from '@/features/catalog/store-name.js';
 import { ApiError } from '@/shared/api/client.js';
 import { Button } from '@/shared/ui/Button.js';
 import { TextField } from '@/shared/ui/Field.js';
@@ -7,6 +8,7 @@ import { ErrorNote } from '@/shared/ui/Feedback.js';
 
 export function LoginPage() {
   const login = useLogin();
+  const nombre = useNombreDeTienda();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -19,7 +21,7 @@ export function LoginPage() {
           login.mutate({ email, password });
         }}
       >
-        <p className="text-3xl font-extrabold tracking-tighter text-pink-deep">FITMÉ</p>
+        <p className="text-3xl font-extrabold tracking-tighter text-pink-deep">{nombre}</p>
         <h1 className="mt-6 text-xl font-bold text-cocoa">Entrá al panel</h1>
 
         <div className="mt-8 space-y-6">

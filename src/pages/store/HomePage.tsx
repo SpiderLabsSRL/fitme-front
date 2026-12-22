@@ -1,10 +1,12 @@
 import { useSearchParams } from 'react-router-dom';
 import { useCategories, useProducts, useStoreInfo } from '@/features/catalog/catalog.api.js';
+import { useNombreDeTienda } from '@/features/catalog/store-name.js';
 import { useTema } from '@/themes/context.js';
 
 export function HomePage() {
   const [params, setParams] = useSearchParams();
   const { data: tienda } = useStoreInfo();
+  const nombre = useNombreDeTienda();
   const { Portada, Filtros, Grilla } = useTema();
 
   const categoria = params.get('categoria') ?? undefined;
@@ -31,7 +33,7 @@ export function HomePage() {
         puesto no mandamos ninguna: quien está buscando algo concreto quiere
         ver resultados, no una campaña.
       */}
-      <Portada nombre={tienda?.name ?? 'FITMÉ'} tienda={tienda} destacada={filtrando ? undefined : items[0]} />
+      <Portada nombre={nombre} tienda={tienda} destacada={filtrando ? undefined : items[0]} />
 
       <Filtros
         categorias={categorias.data?.items ?? []}

@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { can, useLogout, useSession } from '@/features/auth/auth.api.js';
+import { useNombreDeTienda, useTituloDeTienda } from '@/features/catalog/store-name.js';
 import { Spinner } from '@/shared/ui/Feedback.js';
 import { LoginPage } from '@/pages/admin/LoginPage.js';
 
@@ -19,6 +20,8 @@ const SECTIONS = [
 
 export function AdminLayout() {
   const session = useSession();
+  const nombre = useNombreDeTienda();
+  useTituloDeTienda('Panel');
   const logout = useLogout();
   const navigate = useNavigate();
 
@@ -40,7 +43,7 @@ export function AdminLayout() {
       <header className="border-b border-panel-line bg-white">
         <div className="flex items-center justify-between px-5 py-3">
           <div className="flex items-baseline gap-3">
-            <span className="text-lg font-extrabold tracking-tighter text-pink-deep">FITMÉ</span>
+            <span className="text-lg font-extrabold tracking-tighter text-pink-deep">{nombre}</span>
             <span className="text-xs text-panel-muted">Panel</span>
           </div>
           <div className="flex items-center gap-4 text-xs">

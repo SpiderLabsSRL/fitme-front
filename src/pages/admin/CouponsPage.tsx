@@ -85,7 +85,7 @@ function CouponForm({ onClose }: { onClose: () => void }) {
             className={`${inputClass} uppercase`}
             value={code}
             onChange={(event) => setCode(event.target.value)}
-            placeholder="FITME10"
+            placeholder="VERANO10"
           />
         </Labeled>
 

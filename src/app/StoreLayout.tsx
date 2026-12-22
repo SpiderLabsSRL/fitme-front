@@ -1,7 +1,7 @@
-import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import { countItems, useCart } from '@/features/cart/cart.store.js';
 import { useStoreInfo } from '@/features/catalog/catalog.api.js';
+import { useNombreDeTienda, useTituloDeTienda } from '@/features/catalog/store-name.js';
 import { TemaProvider, useTema } from '@/themes/context.js';
 import type { NavItem } from '@/themes/contract.js';
 import type { StoreInfo } from '@/shared/api/types.js';
@@ -31,9 +31,7 @@ export function StoreLayout() {
 
   // El título lleva el nombre de la tienda y nada más: cualquier bajada que
   // escribamos acá sería de una sola tienda, y las otras la heredarían.
-  useEffect(() => {
-    if (tienda?.name) document.title = tienda.name;
-  }, [tienda?.name]);
+  useTituloDeTienda();
 
   return (
     <TemaProvider tienda={tienda}>
@@ -44,11 +42,12 @@ export function StoreLayout() {
 
 function Marco({ tienda }: { tienda: StoreInfo | undefined }) {
   const { Layout } = useTema();
+  const nombre = useNombreDeTienda();
   const lineas = useCart((estado) => estado.lines);
 
   return (
     <Layout
-      nombre={tienda?.name?.trim() || 'Tienda'}
+      nombre={nombre}
       tienda={tienda}
       nav={navDe(tienda)}
       prendasEnCarrito={countItems(lineas)}

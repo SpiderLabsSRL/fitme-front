@@ -107,7 +107,7 @@ export function CartPage() {
               id="cupon"
               value={couponDraft}
               onChange={(event) => setCouponDraft(event.target.value)}
-              placeholder="FITME10"
+              placeholder="VERANO10"
               className="flex-1 border-0 border-b-2 border-cocoa/25 bg-transparent py-2 uppercase text-cocoa placeholder:text-cocoa/30 focus:border-berry focus:outline-none"
             />
             <Button type="submit" tone="ghost" size="sm">

@@ -28,8 +28,13 @@ export function AboutPage() {
       <h1 className="type-title">Nosotros</h1>
 
       <p className="prose-fitme mt-6 text-base leading-relaxed text-cocoa/80">
+        {/*
+          El texto por defecto no puede nombrar una tienda: lo ve cualquiera
+          que todavía no escribió el suyo. Dice lo único cierto para todas,
+          e invita a reemplazarlo desde el panel.
+        */}
         {store?.aboutText ||
-          'FITMÉ es ropa deportiva hecha para entrenar y para el día a día, en Cochabamba. Trabajamos con lotes chicos, así que cada color y cada talla son contados.'}
+          `Trabajamos con lotes chicos, así que cada color y cada talla son contados. Escribinos por WhatsApp y coordinamos la entrega.`}
       </p>
 
       {/* Los pasos sí son una secuencia, por eso van numerados. */}
