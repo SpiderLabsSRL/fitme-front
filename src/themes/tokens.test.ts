@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyBrand, applyFuentes, luminancia, shade } from './tokens.js';
+import { applyBrand, applyFuentes, legibleSobreClaro, luminancia, shade } from './tokens.js';
 import type { StoreBrand } from '@/shared/api/types.js';
 
 function aBrand(overrides: Partial<StoreBrand> = {}): StoreBrand {
@@ -61,6 +61,41 @@ describe('la marca sobre una fotografía', () => {
       root,
     );
     expect(root.style.getPropertyValue('--color-marca-sobre-foto')).toBe('#ffffff');
+  });
+});
+
+/**
+ * El panel vive sobre blanco. Un color de marca pastel ahí no se lee, y
+ * cambiarlo por negro sería borrar la marca justo donde se la quiere ver.
+ */
+describe('legibleSobreClaro', () => {
+  const contraste = (hex: string) => 1.05 / (luminancia(hex) + 0.05);
+
+  it('oscurece un pastel hasta que se lee sobre blanco', () => {
+    const resultado = legibleSobreClaro('#FBBCD4');
+
+    expect(contraste(resultado)).toBeGreaterThanOrEqual(4.5);
+    expect(resultado).not.toBe('#FBBCD4');
+  });
+
+  it('deja en paz un color que ya se lee', () => {
+    expect(legibleSobreClaro('#8c2f4d')).toBe('#8c2f4d');
+  });
+
+  it('con blanco no se queda dando vueltas', () => {
+    expect(contraste(legibleSobreClaro('#ffffff'))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('lo aplica al color de marca de la tienda', () => {
+    const root = document.createElement('div');
+    applyBrand(
+      { logoUrl: '', primaryColor: '#FBBCD4', surfaceColor: '', inkColor: '', accentColor: '' },
+      root,
+    );
+
+    const legible = root.style.getPropertyValue('--color-marca-legible');
+    expect(legible).not.toBe('');
+    expect(contraste(legible)).toBeGreaterThanOrEqual(4.5);
   });
 });
 

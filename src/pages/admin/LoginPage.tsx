@@ -21,7 +21,9 @@ export function LoginPage() {
           login.mutate({ email, password });
         }}
       >
-        <p className="text-3xl font-extrabold tracking-tighter text-pink-deep">{nombre}</p>
+        <p className="text-3xl font-extrabold tracking-tighter text-[color:var(--color-marca-legible,var(--color-pink-deep))]">
+          {nombre}
+        </p>
         <h1 className="mt-6 text-xl font-bold text-cocoa">Entrá al panel</h1>
 
         <div className="mt-8 space-y-6">

@@ -23,6 +23,29 @@ export function luminancia(hex: string): number {
 const CLARO_SUFICIENTE = 0.4;
 
 /**
+ * Lo más claro que puede ser un color y seguir leyéndose sobre papel blanco:
+ * la luminancia que da 4.5 a 1 de contraste, que es el mínimo para texto.
+ */
+const OSCURO_SUFICIENTE = 1.05 / 4.5 - 0.05;
+
+/**
+ * El color de marca, oscurecido lo necesario para leerse sobre claro.
+ *
+ * El panel es una herramienta y vive sobre blanco. Un rosa pastel ahí no se
+ * lee, y cambiarlo por negro sería borrar la marca justo donde se la quiere
+ * mostrar, así que en vez de reemplazarlo se lo baja de tono: sigue siendo
+ * el color de la tienda, un poco más hondo.
+ */
+export function legibleSobreClaro(hex: string): string {
+  let color = hex;
+  // Cada paso oscurece un 15%; con doce alcanza para llegar desde el blanco.
+  for (let paso = 0; paso < 12 && luminancia(color) > OSCURO_SUFICIENTE; paso += 1) {
+    color = shade(color, 0.85);
+  }
+  return color;
+}
+
+/**
  * Aclara u oscurece un color.
  *
  * El tema tiene pares —rosa y rosa fuerte, cacao y cacao suave— que una
@@ -80,6 +103,8 @@ export function applyBrand(brand: StoreBrand | undefined, root = document.docume
       root.style.setProperty(entry.companion.variable, shade(color, entry.companion.factor));
     }
     if (entry.key === 'primaryColor') {
+      // Para ponerla sobre papel claro —el panel— sin que se desvanezca.
+      root.style.setProperty('--color-marca-legible', legibleSobreClaro(color));
       // Para poner la marca encima de una fotografía: si su color es oscuro
       // se perdería contra la sombra, así que ahí manda el blanco.
       root.style.setProperty(
